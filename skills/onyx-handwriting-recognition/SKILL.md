@@ -19,26 +19,44 @@ Officially supported, **on-device, offline, free**, and device-agnostic — it o
 implementation("com.google.mlkit:digital-ink-recognition:19.0.0")
 ```
 
+Imports live under `com.google.mlkit.vision.digitalink.recognition.*` (`Ink`, `DigitalInkRecognition`, `DigitalInkRecognitionModel`, `DigitalInkRecognizerOptions`, `RecognitionContext`, `WritingArea`) plus `com.google.mlkit.common.model.*` (`RemoteModelManager`, `DownloadConditions`).
+
+**Split the network-free check from the download.** `isModelDownloaded()` is a local query (no network) — use it to drive a Settings "Download model" button and to decide whether Convert can run offline. `ensureReady()` downloads on first use. Keep the recognizer in a `@Volatile` field and reuse it; don't rebuild per recognition.
+
 ```kotlin
-// One-time, gated on first run / a setting (~20 MB per language, then fully offline):
+// Readiness — network-free check vs. one-time (~20 MB) download:
+val manager = RemoteModelManager.getInstance()
 val model = DigitalInkRecognitionModelIdentifier.fromLanguageTag("en-US")!!
     .let { DigitalInkRecognitionModel.builder(it).build() }
-RemoteModelManager.getInstance().download(model, DownloadConditions.Builder().build()).await()
+if (!manager.isModelDownloaded(model).await()) {                 // no network
+    manager.download(model, DownloadConditions.Builder().build()).await()  // network, once
+}
+val recognizer = DigitalInkRecognition.getClient(DigitalInkRecognizerOptions.builder(model).build())
 
 // Per recognition — reuse your existing StrokePath = List<Pair<Float,Float>>:
 val inkBuilder = Ink.builder()
 for (stroke in strokes) {
+    if (stroke.isEmpty()) continue
     val sb = Ink.Stroke.builder()
     stroke.forEachIndexed { i, (x, y) -> sb.addPoint(Ink.Point.create(x, y, i * 10L)) } // synthesized ts is fine
     inkBuilder.addStroke(sb.build())
 }
-val recognizer = DigitalInkRecognition.getClient(DigitalInkRecognizerOptions.builder(model).build())
 val context = RecognitionContext.builder()
+    .setPreContext("")                                    // REQUIRED — see gotcha below; build() throws without it
     .setWritingArea(WritingArea(viewWidth, viewHeight))   // improves accuracy; you already track these
     .build()
-val text = recognizer.recognize(inkBuilder.build(), context).await()
-    .candidates.firstOrNull()?.text.orEmpty()
+val text = withTimeoutOrNull(10_000) {                    // recognize can hang; bound it
+    recognizer.recognize(inkBuilder.build(), context).await()
+        .candidates.firstOrNull()?.text.orEmpty()
+}
 ```
+
+> [!warning] `setPreContext` is mandatory
+> In this ML Kit version `RecognitionContext.Builder.build()` throws `IllegalStateException` if `preContext` was never set — the docs present it as optional, but it is not. Pass `setPreContext("")` (empty = no text precedes this writing). This is the single most likely reason a first integration crashes at the Convert tap.
+
+**`.await()`:** either add `org.jetbrains.kotlinx:kotlinx-coroutines-play-services` for `Task<T>.await()`, or hand-roll a 4-line bridge with `suspendCancellableCoroutine` + `addOnSuccessListener/addOnFailureListener/addOnCanceledListener` to avoid the extra dependency.
+
+**Make it swappable.** Keep the engine behind a small interface (e.g. `recognizeStrokes(strokes, w, h): String?` returning text / `""` / `null`) so ML Kit and the firmware engine are interchangeable behind one Convert action and the branching lives in one place.
 
 **Trade-offs:** one-time model download (network needed once, then offline); small AAR + a runtime-downloaded model (not bundled, so modest APK growth); accuracy is strong but may trail MyScript on very messy cursive — fine for short notes/bullets, and `WritingArea` + pre-context help; output may differ subtly from the native Notes app.
 
@@ -68,6 +86,9 @@ If you still need it:
 | Mistake | Fix |
 |---|---|
 | Last stroke not recognised | Flush the pen buffer first (`onyx-pen-low-latency-ink`) |
+| `IllegalStateException` from `RecognitionContext.build()` | `setPreContext("")` is required, not optional — always set it |
+| Convert hangs on a bad/empty ink | Wrap `recognize(...)` in `withTimeoutOrNull(10_000)` |
+| Network check trips on every Convert | Use `isModelDownloaded()` (local) to gate; only `download()` once |
 | Reaching for firmware binding by default | Use ML Kit unless you specifically need the native engine |
 | Vendoring aragonite into a proprietary app | It's GPL-3.0 — re-derive the wire format or use ML Kit |
 | Expecting an official Onyx HWR API | There isn't one — Onyx SDK is pen capture only |
