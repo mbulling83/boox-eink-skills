@@ -1,0 +1,13 @@
+{
+  "name": "boox-eink-skills",
+  "owner": {
+    "name": "Mark Bulling"
+  },
+  "plugins": [
+    {
+      "name": "boox-eink-skills",
+      "source": "./",
+      "description": "Skills for building Android apps on Onyx Boox e-ink tablets: low-latency pen ink, on-device handwriting recognition, e-ink UI design, and Onyx SDK setup."
+    }
+  ]
+}

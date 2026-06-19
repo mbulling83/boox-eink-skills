@@ -1,0 +1,9 @@
+{
+  "name": "boox-eink-skills",
+  "version": "1.0.0",
+  "description": "Claude Code skills for building Android apps on Onyx Boox e-ink tablets: low-latency pen ink, on-device handwriting recognition, e-ink UI design, and Onyx SDK setup.",
+  "author": {
+    "name": "Mark Bulling"
+  },
+  "keywords": ["boox", "onyx", "e-ink", "android", "handwriting", "stylus", "epd"]
+}
