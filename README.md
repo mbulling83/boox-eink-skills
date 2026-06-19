@@ -30,6 +30,8 @@ Extracted from a real app: an Obsidian daily-note + handwriting-canvas app for t
 
 ## Credits & licence
 
-The handwriting-recognition skill documents an approach that binds an **undocumented Onyx firmware service**. The AIDL contract and protobuf wire format it describes were reverse-engineered by [`jdkruzr/aragonite`](https://github.com/jdkruzr/aragonite) (MIT) — full credit to that project for the original reverse-engineering.
+The handwriting-recognition skill recommends [Google ML Kit Digital Ink Recognition](https://developers.google.com/ml-kit/vision/digital-ink-recognition) as the first-principles path (on-device, offline, no firmware internals). It also documents an advanced fallback that binds an **undocumented Onyx firmware service**; the AIDL contract and protobuf wire format for that were reverse-engineered by [`jdkruzr/aragonite`](https://github.com/jdkruzr/aragonite) — full credit for the original reverse-engineering.
 
-These skills are released under the [MIT Licence](LICENSE).
+> **Note:** `jdkruzr/aragonite` is **GPL-3.0** (its README badge says MIT, but the `LICENSE` file and GitHub both report GPL-3.0). The wire format is interoperability information you can re-derive, but copying aragonite's *source* imposes GPL-3.0 copyleft — don't vendor it into a proprietary app. The ML Kit path avoids this entirely.
+
+These skills (the documentation in this repo) are released under the [MIT Licence](LICENSE).

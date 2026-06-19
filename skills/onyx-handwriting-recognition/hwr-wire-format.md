@@ -1,6 +1,8 @@
 # KHwrService Protobuf Wire Format
 
-Reverse-engineered (no public schema) from `jdkruzr/aragonite` (MIT). The recognizer expects strokes encoded as a flat protobuf written into a `MemoryFile` and passed as a `ParcelFileDescriptor`. Reuse as-is; do not "simplify" — it matches a closed-source byte layout. Verify against a real device if changing anything.
+Reverse-engineered (no public schema); the original reverse-engineering is in `jdkruzr/aragonite`, which is **GPL-3.0** (not MIT — its README badge is wrong). The wire format itself is interoperability information, but **aragonite's source code is GPL-3.0** — if app licensing matters, re-derive/re-implement the encoder from this spec rather than copying their Kotlin. Consider whether [ML Kit Digital Ink Recognition](SKILL.md) (Approach A) removes the need for this path entirely.
+
+The recognizer expects strokes encoded as a flat protobuf written into a `MemoryFile` and passed as a `ParcelFileDescriptor`. It matches a closed-source byte layout — verify against a real device if changing anything.
 
 ## Top-level message
 

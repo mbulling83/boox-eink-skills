@@ -92,4 +92,4 @@ Device-only bits (pen, EPD, firmware HWR) don't exist off-device. Keep parsers, 
 
 ## Reference hardware
 
-Boox U7 (Android 10+, `minSdk 29`). Reverse-engineering reference for the undocumented bits: `jdkruzr/aragonite` (MIT).
+Boox U7 (Android 10+, `minSdk 29`). Reverse-engineering reference for the undocumented HWR bits: `jdkruzr/aragonite` (**GPL-3.0** — copying its source imposes copyleft; see `onyx-handwriting-recognition` for the recommended ML Kit alternative that avoids this).
